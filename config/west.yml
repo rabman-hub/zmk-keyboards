@@ -4,12 +4,10 @@ manifest:
       url-base: https://github.com/zmkfirmware
     - name: badjeff
       url-base: https://github.com/badjeff
-    - name: gpeye
-      url-base: https://github.com/GPeye
     - name: englmaxi
       url-base: https://github.com/englmaxi
-    - name: tokyo2006
-      url-base: https://github.com/tokyo2006
+    - name: carrefinho
+      url-base: https://github.com/carrefinho
   projects:
     - name: zmk
       remote: zmkfirmware
@@ -19,17 +17,18 @@ manifest:
     - name: zmk-pmw3610-driver
       remote: badjeff
       revision: main
-    # nice_view_custom shield (corne/sofle peripherals)
-    - name: hammerbeam-slideshow
-      remote: gpeye
-      revision: main
+    # NOTE: hammerbeam-slideshow (nice_view_custom) removed: still LVGL 8,
+    # incompatible with ZMK main's LVGL 9. Peripherals use in-tree nice_view.
     # OLED display on the dongles
     - name: zmk-dongle-display
       remote: englmaxi
       revision: main
-    # Prospector status display adapter (Charybdis + Flake, nice_nano SPI remap)
+    # Prospector status display adapter (Charybdis + Flake).
+    # carrefinho core/zephyr-4-1: tokyo2006's branches (incl. nice_nano_spi2)
+    # define LV_DISP_DEF_REFR_PERIOD, removed in current LVGL -> Kconfig abort
+    # on ZMK main. Revisit SPI pin mapping when actually wiring a prospector.
     - name: prospector-zmk-module
-      remote: tokyo2006
-      revision: nice_nano_spi2
+      remote: carrefinho
+      revision: core/zephyr-4-1
   self:
     path: config

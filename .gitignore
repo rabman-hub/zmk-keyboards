@@ -1,11 +1,11 @@
 # Local build artifacts (scripts/build.sh)
 /.venv/
+/.workspace/
+/firmware/
+# Legacy in-repo west workspace locations (pre-.workspace layout)
 /.west/
 /build/
-/firmware/
-# West workspace clones (west init -l config puts them at repo root, same as CI)
 /zmk/
-/zephyr/
 /modules/
 /tools/
 /bootloader/
@@ -13,3 +13,5 @@
 /hammerbeam-slideshow/
 /zmk-dongle-display/
 /prospector-zmk-module/
+/zephyr/*
+!/zephyr/module.yml

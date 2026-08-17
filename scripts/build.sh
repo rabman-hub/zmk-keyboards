@@ -11,10 +11,21 @@
 set -euo pipefail
 
 REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+# West workspace lives OUTSIDE the repo tree scanned as a Zephyr module.
+# (If zephyr/zmk were cloned into the repo root, the repo's zephyr/module.yml
+# dir would collide with the Zephyr clone and Kconfig recurses.)
+WS="$REPO_DIR/.workspace"
 VENV="$REPO_DIR/.venv"
 FIRMWARE_DIR="$REPO_DIR/firmware"
-SDK_VERSION="0.17.2"
-SDK_DIR="$HOME/zephyr-sdk-$SDK_VERSION"
+# Default; overridden by the version Zephyr itself declares (SDK_VERSION file)
+SDK_VERSION="0.17.0"
+sdk_version() {
+    if [ -f "$WS/zephyr/SDK_VERSION" ]; then
+        cat "$WS/zephyr/SDK_VERSION"
+    else
+        echo "$SDK_VERSION"
+    fi
+}
 
 die() { echo "error: $*" >&2; exit 1; }
 
@@ -42,6 +53,39 @@ EOF
 }
 
 # ------------------------------------------------------------------ setup ----
+gen_manifest() {
+    # Copy config/west.yml into the workspace manifest repo, rewriting
+    # self.path so the workspace root becomes the west topdir.
+    mkdir -p "$WS/manifest"
+    python3 - "$REPO_DIR/config/west.yml" "$WS/manifest/west.yml" <<'EOF'
+import sys, yaml
+m = yaml.safe_load(open(sys.argv[1]))
+m["manifest"]["self"] = {"path": "manifest"}
+yaml.safe_dump(m, open(sys.argv[2], "w"), sort_keys=False)
+EOF
+}
+
+migrate_old_workspace() {
+    # Earlier versions initialized west at the repo root; move those clones
+    # into $WS instead of re-downloading ~2 GB.
+    rm -rf "$REPO_DIR/.west" "$REPO_DIR/build"
+    local d
+    for d in zmk zephyr modules tools bootloader hammerbeam-slideshow \
+             prospector-zmk-module zmk-dongle-display zmk-pmw3610-driver; do
+        if [ -d "$REPO_DIR/$d/.git" ] && [ ! -e "$WS/$d" ]; then
+            echo ">> migrating $d into .workspace/"
+            mkdir -p "$WS"
+            mv "$REPO_DIR/$d" "$WS/$d"
+        fi
+    done
+    # restore the repo's own zephyr/module.yml clobbered by the old layout
+    if [ ! -f "$REPO_DIR/zephyr/module.yml" ]; then
+        git -C "$REPO_DIR" checkout -- zephyr/ 2>/dev/null || true
+    fi
+    # the moved zephyr clone must not carry our module.yml
+    rm -f "$WS/zephyr/module.yml"
+}
+
 setup() {
     command -v uv >/dev/null || die "uv is required (https://docs.astral.sh/uv/)"
     if [ ! -d "$VENV" ]; then
@@ -52,37 +96,49 @@ setup() {
     source "$VENV/bin/activate"
     echo ">> installing west + build deps"
     uv pip install --python "$VENV/bin/python" -q west
-    if [ ! -d "$REPO_DIR/.west" ]; then
-        echo ">> west init (manifest: config/west.yml)"
-        (cd "$REPO_DIR" && west init -l config)
+    migrate_old_workspace
+    gen_manifest
+    if [ ! -d "$WS/.west" ]; then
+        echo ">> west init (workspace: .workspace/)"
+        (cd "$WS" && west init -l manifest)
     fi
     echo ">> west update (first run downloads ~2 GB: zephyr + zmk + modules)"
-    (cd "$REPO_DIR" && west update && west zephyr-export)
+    (cd "$WS" && west update && west zephyr-export)
     uv pip install --python "$VENV/bin/python" -q \
-        -r "$REPO_DIR/zephyr/scripts/requirements-base.txt"
+        -r "$WS/zephyr/scripts/requirements-base.txt" protobuf grpcio-tools
+    command -v protoc >/dev/null || \
+        echo "warning: protoc not found - ZMK Studio targets need it (dnf/apt install protobuf-compiler)" >&2
 
-    if [ "${1:-}" = "--sdk" ] && [ ! -d "$SDK_DIR" ]; then
-        echo ">> downloading Zephyr SDK $SDK_VERSION (minimal + ARM toolchain)"
-        local base="https://github.com/zephyrproject-rtos/sdk-ng/releases/download/v$SDK_VERSION"
-        local tar="zephyr-sdk-${SDK_VERSION}_linux-x86_64_minimal.tar.xz"
+    local ver sdk_dir
+    ver="$(sdk_version)"
+    sdk_dir="$HOME/zephyr-sdk-$ver"
+    if [ "${1:-}" = "--sdk" ] && [ ! -d "$sdk_dir" ]; then
+        echo ">> downloading Zephyr SDK $ver (minimal + ARM toolchain)"
+        local base="https://github.com/zephyrproject-rtos/sdk-ng/releases/download/v$ver"
+        local tar="zephyr-sdk-${ver}_linux-x86_64_minimal.tar.xz"
         curl -fL --retry 3 -o "/tmp/$tar" "$base/$tar"
         tar -xf "/tmp/$tar" -C "$HOME" && rm -f "/tmp/$tar"
-        "$SDK_DIR/setup.sh" -t arm-zephyr-eabi -h -c
+        "$sdk_dir/setup.sh" -t arm-zephyr-eabi -h -c
     fi
     echo ">> setup complete"
 }
 
 env_check() {
-    [ -d "$REPO_DIR/.west" ] || die "workspace not initialized - run: scripts/build.sh setup"
+    [ -d "$WS/.west" ] || die "workspace not initialized - run: scripts/build.sh setup"
+    if [ "$REPO_DIR/config/west.yml" -nt "$WS/manifest/west.yml" ]; then
+        echo "warning: config/west.yml changed since last setup - run: scripts/build.sh setup" >&2
+    fi
     [ -d "$VENV" ] || die "venv missing - run: scripts/build.sh setup"
     # shellcheck source=/dev/null
     source "$VENV/bin/activate"
     if [ -z "${ZEPHYR_SDK_INSTALL_DIR:-}" ]; then
-        if [ -d "$SDK_DIR" ]; then export ZEPHYR_SDK_INSTALL_DIR="$SDK_DIR"
+        local want="$HOME/zephyr-sdk-$(sdk_version)"
+        if [ -d "$want" ]; then export ZEPHYR_SDK_INSTALL_DIR="$want"
         else
             local found
             found=$(ls -d "$HOME"/zephyr-sdk-* 2>/dev/null | sort -V | tail -1 || true)
             [ -n "$found" ] || die "Zephyr SDK not found - run: scripts/build.sh setup --sdk"
+            echo "warning: using $found; zephyr declares $(sdk_version) - if the build breaks, run: scripts/build.sh setup --sdk" >&2
             export ZEPHYR_SDK_INSTALL_DIR="$found"
         fi
     fi
@@ -91,16 +147,16 @@ env_check() {
 # ------------------------------------------------------------------ build ----
 build_one() {
     local name="$1" board="$2" shield="$3" snippet="$4" cmake_args="$5"
-    local build_dir="$REPO_DIR/build/$name"
+    local build_dir="$WS/build/$name"
     echo
     echo "==== building $name (board: $board${shield:+, shield: $shield}) ===="
-    local cmd=(west build -s "$REPO_DIR/zmk/app" -d "$build_dir" -b "$board" -p auto)
+    local cmd=(west build -s "$WS/zmk/app" -d "$build_dir" -b "$board" -p auto)
     [ -n "$snippet" ] && cmd+=(-S "$snippet")
     cmd+=(-- "-DZMK_CONFIG=$REPO_DIR/config" "-DZMK_EXTRA_MODULES=$REPO_DIR")
     [ -n "$shield" ] && cmd+=("-DSHIELD=$shield")
     # shellcheck disable=SC2086
     [ -n "$cmake_args" ] && cmd+=($cmake_args)
-    (cd "$REPO_DIR" && "${cmd[@]}")
+    (cd "$WS" && "${cmd[@]}")
     mkdir -p "$FIRMWARE_DIR"
     local out
     for out in uf2 bin hex; do
