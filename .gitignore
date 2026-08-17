@@ -1,0 +1,15 @@
+# Local build artifacts (scripts/build.sh)
+/.venv/
+/.west/
+/build/
+/firmware/
+# West workspace clones (west init -l config puts them at repo root, same as CI)
+/zmk/
+/zephyr/
+/modules/
+/tools/
+/bootloader/
+/zmk-pmw3610-driver/
+/hammerbeam-slideshow/
+/zmk-dongle-display/
+/prospector-zmk-module/
