@@ -4,4 +4,4 @@
  * SPDX-License-Identifier: MIT
  */
 
-#include "../../../charybdis.keymap"
+#include "../../../config/charybdis.keymap"

@@ -24,6 +24,16 @@
 #define ZMK_MOUSE_DEFAULT_SCRL_VAL 20    // 10
 
 / {
+    conditional_layers {
+        compatible = "zmk,conditional-layers";
+
+        system_layer {
+            // Num + symbol held together -> system
+            if-layers = <2 1>;
+            then-layer = <5>;
+        };
+    };
+
     behaviors {
         td0: td0 {
             compatible = "zmk,behavior-tap-dance";
@@ -92,22 +102,10 @@
         qwerty {
             display-name = "QWERTY";
             bindings = <
-&kp TAB         &kp Q                 &kp W             &kp E              &kp R              &kp T                                            &mmv MOVE_UP                     &kp Y               &kp U               &kp I               &kp O              &kp P                       &lt 5 ESC
+&kp TAB         &kp Q                 &kp W             &kp E              &kp R              &kp T                                            &mmv MOVE_UP                     &kp Y               &kp U               &kp I               &kp O              &kp P                       &layer_tap 4 ESC
 &kp BACKSPACE   &kp A                 &hrm_left LALT S  &hrm_left LCTRL D  &hrm_left LSHFT F  &kp G                            &mmv MOVE_LEFT  &mkp LCLK       &mmv MOVE_RIGHT  &kp H               &hrm_right RSHFT J  &hrm_right RCTRL K  &hrm_right RALT L  &kp SEMICOLON               &kp SQT
 &kp LEFT_SHIFT  &hrm_left LEFT_GUI Z  &kp X             &kp C              &kp V              &kp B               &kp SPACE                    &mmv MOVE_DOWN                   &kp N               &kp M               &kp COMMA           &kp DOT            &hrm_right RIGHT_GUI SLASH  &kp RIGHT_SHIFT
-                                                        &kp LEFT_CONTROL   &mo 3              &layer_tap 4 SPACE                                                                &layer_tap 4 ENTER  &mo 2               &kp RIGHT_ALT
-            >;
-
-            sensor-bindings = <&inc_dec_kp C_VOLUME_UP C_VOLUME_DOWN>;
-        };
-
-        colemak {
-            display-name = "COLEMAK";
-            bindings = <
-&kp GRAVE       &kp Q             &kp W             &kp F                &kp P              &kp B                                          &kp UP                &kp J               &kp L               &kp U               &kp Y              &kp APOS           &kp MINUS
-&caps_word      &hrm_left LGUI A  &hrm_left LALT R  &hrm_left LCTRL S    &hrm_left LSHFT T  &kp G                                &kp LEFT  &kp ENTER  &kp RIGHT  &kp M               &hrm_right RSHFT N  &hrm_right RCTRL E  &hrm_right RALT I  &hrm_right RGUI O  &kp SEMI
-&kp LEFT_SHIFT  &kp Z             &kp X             &kp C                &kp D              &kp V                   &kp SPACE              &kp DOWN              &kp K               &kp H               &kp COMMA           &kp DOT            &kp FSLH           &kp TAB
-                                                    &layer_tap 7 DELETE  &layer_tap 6 ESC   &layer_tap 5 BACKSPACE                                               &layer_tap 2 SPACE  &layer_tap 6 ENTER  &layer_tap 7 TAB
+                                                        &kp LEFT_CONTROL   &mo 2              &layer_tap 3 SPACE                                                                &layer_tap 3 ENTER  &mo 1               &kp RIGHT_ALT
             >;
 
             sensor-bindings = <&inc_dec_kp C_VOLUME_UP C_VOLUME_DOWN>;
@@ -171,17 +169,6 @@
             >;
 
             sensor-bindings = <&rgb_encoder>;
-        };
-
-        lower {
-            bindings = <
-&to 0   &to 1   &to 0   &trans  &trans  &trans                    &trans          &trans  &trans  &trans  &trans  &trans  &trans
-&trans  &trans  &trans  &trans  &trans  &trans            &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans
-&trans  &trans  &trans  &trans  &trans  &trans  &trans            &trans          &trans  &trans  &trans  &trans  &trans  &trans
-                        &trans  &tog 6  &tog 5                                    &tog 2  &tog 6  &trans
-            >;
-
-            label = "LOWER";
         };
     };
 };
