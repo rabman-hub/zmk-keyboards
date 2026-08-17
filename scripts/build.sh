@@ -38,7 +38,7 @@ import sys, yaml
 def keyboard(shield):
     s = (shield or "").split()[0] if shield else ""
     for prefix, kb in [("charybdis", "charybdis"), ("anywhy_flake", "flake"),
-                       ("eyeslash_corne", "corne"), ("eyelash_sofle", "sofle"),
+                       ("eyelash_corne", "corne"), ("eyelash_sofle", "sofle"),
                        ("settings_reset", "reset")]:
         if s.startswith(prefix):
             return kb

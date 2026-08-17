@@ -8,7 +8,7 @@ Combined ZMK config repo for four keyboards, tracking ZMK main.
 |---|---|---|
 | Charybdis Mini | rabman-hub/Chary-Mini-zmk | charybdis_left, charybdis_right |
 | Anywhy Flake | TheSkyHeart/flake-zmk | anywhy_flake_left, anywhy_flake_right |
-| Eyelash Corne (dongle) | TheSkyHeart/zmk-corne-dongle | eyeslash_corne_central_dongle, eyeslash_corne_peripheral_left/right |
+| Eyelash Corne (dongle) | TheSkyHeart/zmk-corne-dongle | eyelash_corne_central_dongle, eyelash_corne_peripheral_left/right |
 | Eyelash Sofle (dongle) | TheSkyHeart/zmk-sofle-dongle | eyelash_sofle_central_dongle, eyelash_sofle_peripheral_left/right |
 
 ## Layout

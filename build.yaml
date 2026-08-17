@@ -55,14 +55,14 @@ include:
 
   # --- Eyelash Corne (dongle setup) ---
   - board: nice_nano//zmk
-    shield: eyeslash_corne_central_dongle dongle_display
+    shield: eyelash_corne_central_dongle dongle_display
     snippet: studio-rpc-usb-uart
     cmake-args: -DCONFIG_ZMK_STUDIO=y -DCONFIG_ZMK_STUDIO_LOCKING=n
-    artifact-name: eyeslash_corne_central_dongle_oled
+    artifact-name: eyelash_corne_central_dongle_oled
   - board: nice_nano//zmk
-    shield: eyeslash_corne_peripheral_left nice_view
+    shield: eyelash_corne_peripheral_left nice_view
   - board: nice_nano//zmk
-    shield: eyeslash_corne_peripheral_right nice_view
+    shield: eyelash_corne_peripheral_right nice_view
 
   # --- Eyelash Sofle (dongle setup) ---
   - board: nice_nano//zmk
