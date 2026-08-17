@@ -1,0 +1,57 @@
+# This file generates the GitHub Actions matrix.
+# Combined build matrix for all keyboards in this repo:
+#   - Charybdis Mini (Chary-Mini-zmk)
+#   - Anywhy Flake (flake-zmk)
+#   - Eyelash Corne w/ dongle (zmk-corne-dongle)
+#   - Eyelash Sofle w/ dongle (zmk-sofle-dongle)
+---
+include:
+  # --- Charybdis Mini ---
+  - board: nice_nano//zmk
+    shield: charybdis_left
+  - board: nice_nano//zmk
+    shield: charybdis_right
+    snippet: studio-rpc-usb-uart
+    cmake-args: -DCONFIG_ZMK_STUDIO=y
+  - board: nice_nano//zmk
+    shield: charybdis_right prospector_adapter
+    snippet: studio-rpc-usb-uart
+    cmake-args: -DCONFIG_ZMK_STUDIO=y
+    artifact-name: charybdis_right_prospector
+
+  # --- Anywhy Flake ---
+  - board: nice_nano_v2
+    shield: anywhy_flake_left
+    snippet: studio-rpc-usb-uart
+  - board: nice_nano_v2
+    shield: anywhy_flake_left prospector_adapter
+    snippet: studio-rpc-usb-uart
+    artifact-name: anywhy_flake_left_prospector
+  - board: nice_nano_v2
+    shield: anywhy_flake_right
+
+  # --- Eyelash Corne (dongle setup) ---
+  - board: nice_nano_v2
+    shield: eyeslash_corne_central_dongle dongle_display
+    snippet: studio-rpc-usb-uart
+    cmake-args: -DCONFIG_ZMK_STUDIO=y -DCONFIG_ZMK_STUDIO_LOCKING=n
+    artifact-name: eyeslash_corne_central_dongle_oled
+  - board: nice_nano_v2
+    shield: eyeslash_corne_peripheral_left nice_view_custom
+  - board: nice_nano_v2
+    shield: eyeslash_corne_peripheral_right nice_view_custom
+
+  # --- Eyelash Sofle (dongle setup) ---
+  - board: nice_nano_v2
+    shield: eyelash_sofle_central_dongle dongle_display
+    snippet: studio-rpc-usb-uart
+    cmake-args: -DCONFIG_ZMK_STUDIO=y -DCONFIG_ZMK_STUDIO_LOCKING=n
+    artifact-name: eyelash_sofle_central_dongle_oled
+  - board: nice_nano_v2
+    shield: eyelash_sofle_peripheral_left nice_view_custom
+  - board: nice_nano_v2
+    shield: eyelash_sofle_peripheral_right nice_view_custom
+
+  # --- Shared ---
+  - board: nice_nano_v2
+    shield: settings_reset
