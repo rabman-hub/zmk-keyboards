@@ -1,0 +1,7 @@
+/*
+ * Anywhy Flake left half as dongle peripheral.
+ * Same wiring as anywhy_flake_left, but the dongle is the BLE central.
+ *
+ * SPDX-License-Identifier: MIT
+ */
+#include "anywhy_flake_left.overlay"

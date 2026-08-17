@@ -3,3 +3,9 @@ config SHIELD_ANYWHY_FLAKE_LEFT
 
 config SHIELD_ANYWHY_FLAKE_RIGHT
     def_bool $(shields_list_contains,anywhy_flake_right)
+
+config SHIELD_ANYWHY_FLAKE_LEFT_DONGLE
+    def_bool $(shields_list_contains,anywhy_flake_left_dongle)
+
+config SHIELD_ANYWHY_FLAKE_CENTRAL_DONGLE
+    def_bool $(shields_list_contains,anywhy_flake_central_dongle)

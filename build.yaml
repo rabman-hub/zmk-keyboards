@@ -22,6 +22,16 @@ include:
   #   cmake-args: -DCONFIG_ZMK_STUDIO=y
   #   artifact-name: charybdis_right_prospector
 
+  # Charybdis dongle setup (both halves as peripherals + OLED dongle)
+  - board: nice_nano//zmk
+    shield: charybdis_central_dongle dongle_display
+    snippet: studio-rpc-usb-uart
+    cmake-args: -DCONFIG_ZMK_STUDIO=y -DCONFIG_ZMK_STUDIO_LOCKING=n
+    artifact-name: charybdis_central_dongle_oled
+  - board: nice_nano//zmk
+    shield: charybdis_right_dongle
+    artifact-name: charybdis_right_dongle
+
   # --- Anywhy Flake ---
   - board: nice_nano//zmk
     shield: anywhy_flake_left
@@ -32,6 +42,16 @@ include:
   #   artifact-name: anywhy_flake_left_prospector
   - board: nice_nano//zmk
     shield: anywhy_flake_right
+
+  # Flake dongle setup (left as peripheral + OLED dongle)
+  - board: nice_nano//zmk
+    shield: anywhy_flake_central_dongle dongle_display
+    snippet: studio-rpc-usb-uart
+    cmake-args: -DCONFIG_ZMK_STUDIO=y -DCONFIG_ZMK_STUDIO_LOCKING=n
+    artifact-name: anywhy_flake_central_dongle_oled
+  - board: nice_nano//zmk
+    shield: anywhy_flake_left_dongle
+    artifact-name: anywhy_flake_left_dongle
 
   # --- Eyelash Corne (dongle setup) ---
   - board: nice_nano//zmk

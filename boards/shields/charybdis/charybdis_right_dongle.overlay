@@ -1,0 +1,26 @@
+/*
+ * Charybdis right half as dongle peripheral.
+ * Same wiring as charybdis_right, but the trackball is forwarded to the
+ * dongle central over the split link instead of being processed locally.
+ *
+ * SPDX-License-Identifier: MIT
+ */
+#include "charybdis_right.overlay"
+
+/ {
+    split_inputs {
+        #address-cells = <1>;
+        #size-cells = <0>;
+
+        trackball_split: trackball_split@0 {
+            compatible = "zmk,input-split";
+            reg = <0>;
+            device = <&trackball>;
+        };
+    };
+};
+
+/* Local pointer processing happens on the dongle, not here */
+&trackball_listener {
+    status = "disabled";
+};
