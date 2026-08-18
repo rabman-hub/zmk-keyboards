@@ -29,6 +29,9 @@ include:
     cmake-args: -DCONFIG_ZMK_STUDIO=y -DCONFIG_ZMK_STUDIO_LOCKING=n
     artifact-name: charybdis_central_dongle_oled
   - board: nice_nano//zmk
+    shield: charybdis_left_dongle
+    artifact-name: charybdis_left_dongle
+  - board: nice_nano//zmk
     shield: charybdis_right_dongle
     artifact-name: charybdis_right_dongle
 

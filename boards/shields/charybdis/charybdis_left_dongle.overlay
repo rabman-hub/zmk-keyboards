@@ -1,0 +1,11 @@
+/*
+ * Charybdis left half as dongle peripheral.
+ * Same wiring as charybdis_left. Kept as its own shield (rather than
+ * reusing charybdis_left) so it doesn't match config/charybdis.conf's
+ * shared _left/_right config, which enables deep sleep - a peripheral
+ * waking from deep sleep reconnects unreliably in the 3-device dongle
+ * topology.
+ *
+ * SPDX-License-Identifier: MIT
+ */
+#include "charybdis_left.overlay"
